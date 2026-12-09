@@ -48,11 +48,7 @@ IChatClient chatClient = azureClient.GetChatClient(deploymentName).AsIChatClient
 
 builder.Services.AddDevExpressBlazor();
 builder.Services.AddChatClient(chatClient);
-builder.Services.AddSingleton(assistantCreator);
-builder.Services.AddDevExpressAI(config => {
-    // Reference the DevExpress.AIIntegration.OpenAI NuGet package to use Open AI Assistants
-    config.RegisterOpenAIAssistants(azureClient, deploymentName);
-});
+builder.Services.AddDevExpressAI();
 ```
 
 File to review: [Program.cs](./CS/DevExpress.AI.Samples.Blazor/Program.cs)
@@ -177,57 +173,11 @@ After a user sends a request, the AI client generates and sends the entire respo
 
 File to review: [Chat-Streaming.razor](./CS/DevExpress.AI.Samples.Blazor/Components/Pages/Chat-Streaming.razor)
 
-### Compatibility with OpenAI Assistants
+### Provider-neutral PDF Q&A
 
-The DevExpress AI Chat ([DxAIChat](https://docs.devexpress.com/Blazor/DevExpress.AIIntegration.Blazor.Chat.DxAIChat)) component supports [OpenAI Assistants](https://techcommunity.microsoft.com/t5/ai-azure-ai-services-blog/announcing-azure-openai-service-assistants-public-preview/ba-p/4143217). You can specify a model and supply supplementary documents (external knowledge). OpenAI parses these documents and searches through them to retrieve relevant content to answer user queries.
+The `/assistant` page extracts text from the embedded `Restaurant Menu.pdf` with PdfPig and adds it to the chat as system context. The chat uses the registered `Microsoft.Extensions.AI.IChatClient`, so it does not depend on DevExpress OpenAI Assistants, assistant IDs, or threads. The PDF is included in the project as an embedded resource.
 
-> [!NOTE]  
-> Availability of Azure Open AI Assistants depends on the region. Refer to the following article for more details: [Assistants (Preview)](https://learn.microsoft.com/en-us/azure/ai-services/openai/concepts/models?tabs=global-standard%2Cstandard-chat-completions#assistants-preview).
-
-In this example, the [AIAssistantCreator.CreateAssistantAsync](./CS/DevExpress.AI.Samples.Blazor/Components/Pages/Chat-Assistant.razor#L22-L25) method uploads a file to OpenAI, configures tool resources, creates an assistant with specified instructions and tools, initializes a new thread, and returns the assistant and thread IDs. In the _Program.cs_ file, add the `AIAssistantCreator` service to the application's service collection:
-
-Add the following code to the _Program.cs_ file to register AI Assistant service in the application:
-
-```cs
-var azureClient = new AzureOpenAIClient(
-    new Uri(azureOpenAIEndpoint),
-    new AzureKeyCredential(azureOpenAIKey));
-
-var assistantCreator = new AIAssistantCreator(azureClient, deploymentName);
-// ...
-builder.Services.AddSingleton(assistantCreator);
-```
-
-Include a supplementary document in the project file as an `EmbeddedResource`:
-
-```
-<EmbeddedResource Include="Data\Restaurant Menu.pdf" />
-```
-
-Handle the [Initialized](https://docs.devexpress.com/Blazor/DevExpress.AIIntegration.Blazor.Chat.DxAIChat.Initialized) event and call the [SetupAssistantAsync](https://docs.devexpress.com/Blazor/DevExpress.AIIntegration.Blazor.Chat.IAIChat.SetupAssistantAsync(System.String-System.String)) method to set up your AI assistant based on the assistant and thread IDs and supply a file to the assistant. 
-
-```razor
-<DxAIChat CssClass="my-chat" Initialized="Initialized" />
-
-@code {
-    const string DocumentResourceName = "DevExpress.AI.Samples.Blazor.Data.Restaurant Menu.pdf";
-    const string prompt = "...";
-
-    async Task Initialized(IAIChat chat) {
-        (string assistantId, string threadId) = await assistantManager.CreateAssistantAsync(
-            Assembly.GetExecutingAssembly().GetManifestResourceStream(DocumentResourceName)!,
-            $"{Guid.NewGuid().ToString("N")}.pdf",
-            prompt);
-
-        await chat.SetupAssistantAsync(assistantId, threadId);
-    }
-}
-```
-
-Files to review:
-* [Chat-Assistant.razor](./CS/DevExpress.AI.Samples.Blazor/Components/Pages/Chat-Assistant.razor)
-* [AIAssistantManager](./CS/DevExpress.AI.Samples.Blazor/Services/AIAssistantManager.cs)
-* [Program.cs](./CS/DevExpress.AI.Samples.Blazor/Program.cs)
+The sample currently configures that generic chat client with Azure OpenAI in `Program.cs`; replace the `IChatClient` registration to use another provider.
 
 ### <a name="integration"></a>Integrate AI Chat into WinForms and WPF Apps
 
