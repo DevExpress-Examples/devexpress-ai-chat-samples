@@ -201,7 +201,7 @@ Handle the [Initialized](https://docs.devexpress.com/Blazor/DevExpress.AIIntegra
 
 @code {
     const string DocumentResourceName = "DevExpress.AI.Samples.Blazor.Data.Restaurant Menu.pdf";
-    const string Instructions = "You are an analytics assistant specialized in analyzing PDF files. ...";
+    const string Instructions = "You are a restaurant assistant. Answer user questions about the restaurant menu. ...";
 
     async Task Initialized(IAIChat chat) {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(DocumentResourceName)
