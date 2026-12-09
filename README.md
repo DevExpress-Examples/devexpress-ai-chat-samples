@@ -12,6 +12,7 @@ The DevExpress Blazor AI Chat component ([DxAIChat](https://docs.devexpress.com/
 * [Text or markdown response](#text-or-markdown-response)
 * [Manual message processing](#manual-message-processing)
 * [Streaming response](#streaming-response)
+* [Document quiery](#document-quiery)
 
 ## Implementation Details
 
@@ -173,7 +174,7 @@ After a user sends a request, the AI client generates and sends the entire respo
 
 File to review: [Chat-Streaming.razor](./CS/DevExpress.AI.Samples.Blazor/Components/Pages/Chat-Streaming.razor)
 
-### Answer Questions About a Document
+### Document Quiery
 
 The _Chat-Assistant.razor_ page answers user questions about a PDF document (a restaurant menu). The example extracts text from the document and adds the text to the chat as a system message. AI Chat does not display system messages, but includes them in the message history of every request. The AI model receives the instructions and the menu text with each user question.
 
