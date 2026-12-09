@@ -173,6 +173,57 @@ After a user sends a request, the AI client generates and sends the entire respo
 
 File to review: [Chat-Streaming.razor](./CS/DevExpress.AI.Samples.Blazor/Components/Pages/Chat-Streaming.razor)
 
+### Answer Questions About a Document
+
+The _Chat-Assistant.razor_ page answers user questions about a PDF document (a restaurant menu). The example extracts text from the document and adds the text to the chat as a system message. AI Chat does not display system messages, but includes them in the message history of every request. The AI model receives the instructions and the menu text with each user question.
+
+Include the document in the project as an `EmbeddedResource`. Reference the `DevExpress.Document.Processor` NuGet package to extract text from the PDF document:
+
+```xml
+<PackageReference Include="DevExpress.Document.Processor" Version="26.1.*-*" />
+<EmbeddedResource Include="Data\Restaurant Menu.pdf" />
+```
+
+Handle the [Initialized](https://docs.devexpress.com/Blazor/DevExpress.AIIntegration.Blazor.Chat.DxAIChat.Initialized) event to set up the chat context:
+
+1. Create a [PdfDocumentProcessor](https://docs.devexpress.com/OfficeFileAPI/DevExpress.Pdf.PdfDocumentProcessor) and call the [LoadDocument](https://docs.devexpress.com/OfficeFileAPI/DevExpress.Pdf.PdfDocumentProcessor.LoadDocument(System.IO.Stream-System.Boolean)) method to load the embedded PDF document.
+2. Use the [Text](https://docs.devexpress.com/OfficeFileAPI/DevExpress.Pdf.PdfDocumentProcessor.Text) property to obtain the document text.
+3. Call the [AppendMessageAsync](https://docs.devexpress.com/Blazor/DevExpress.AIIntegration.Blazor.Chat.IAIChat.AppendMessageAsync(String--ChatRole--List-IAIChatMessageContextItem-)) method and pass the instructions, the document text, and the `ChatRole.System` role.
+
+```razor
+@using DevExpress.AIIntegration.Blazor.Chat
+@using DevExpress.Pdf
+@using Microsoft.Extensions.AI
+@using System.Reflection
+
+<DxAIChat CssClass="my-chat" Initialized="Initialized" ResponseContentFormat="ResponseContentFormat.Markdown" />
+
+@code {
+    const string DocumentResourceName = "DevExpress.AI.Samples.Blazor.Data.Restaurant Menu.pdf";
+    const string Instructions = "You are an analytics assistant specialized in analyzing PDF files. ...";
+
+    async Task Initialized(IAIChat chat) {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(DocumentResourceName)
+            ?? throw new InvalidOperationException($"Embedded document '{DocumentResourceName}' was not found.");
+        using var documentProcessor = new PdfDocumentProcessor();
+        documentProcessor.LoadDocument(stream, true);
+        string documentText = documentProcessor.Text;
+        if (string.IsNullOrWhiteSpace(documentText))
+            throw new InvalidOperationException($"Embedded document '{DocumentResourceName}' contains no extractable text.");
+
+        await chat.AppendMessageAsync($"{Instructions}\n\nMenu:\n{documentText}", ChatRole.System);
+    }
+}
+```
+
+> [!NOTE]
+> Every request includes the entire document text. The text counts toward the model's context window and token use, so this approach suits short documents. To search large documents or multiple documents, connect AI Chat to the OpenAI Responses API or Azure AI Projects. Refer to the following help topic for additional information: [Chat with Your Own Data](https://docs.devexpress.com/Blazor/405974/ai-powered-extensions/ai-chat-component/ai-chat-with-own-data).
+
+Files to review:
+
+* [Chat-Assistant.razor](./CS/DevExpress.AI.Samples.Blazor/Components/Pages/Chat-Assistant.razor)
+* [DevExpress.AI.Samples.Blazor.csproj](./CS/DevExpress.AI.Samples.Blazor/DevExpress.AI.Samples.Blazor.csproj)
+
 ### <a name="integration"></a>Integrate AI Chat into WinForms and WPF Apps
 
 For WinForms apps, use the WinForms `AIChatControl` control. Read the following help topic for additional information: [WinForms AI Chat Control Documentation](https://docs.devexpress.com/WindowsForms/405218/ai-powered-extensions/ai-chat-control).
