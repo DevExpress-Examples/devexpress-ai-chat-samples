@@ -12,7 +12,7 @@
     <PackageReference Include="Markdig" Version="0.41.1" />
     <PackageReference Include="Microsoft.Extensions.AI" Version="10.8.0" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.8.0" />
-    <PackageReference Include="UglyToad.PdfPig" Version="1.7.0-custom-5" />
+    <PackageReference Include="DevExpress.Document.Processor" Version="26.1.*-*" />
     <EmbeddedResource Include="Data\Restaurant Menu.pdf" />
   </ItemGroup>
 </Project>

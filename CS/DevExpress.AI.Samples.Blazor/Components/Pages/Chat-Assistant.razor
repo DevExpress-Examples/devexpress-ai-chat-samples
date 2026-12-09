@@ -5,7 +5,7 @@
 @using System.Reflection
 @using System.Text.RegularExpressions
 @using Markdig
-@using UglyToad.PdfPig
+@using DevExpress.Pdf
 
 <DxAIChat CssClass="my-chat" Initialized="Initialized" ResponseContentFormat="ResponseContentFormat.Markdown">
     <MessageContentTemplate>
@@ -22,8 +22,9 @@
     async Task Initialized(IAIChat chat) {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(DocumentResourceName)
             ?? throw new InvalidOperationException($"Embedded document '{DocumentResourceName}' was not found.");
-        using var document = PdfDocument.Open(stream);
-        string documentText = string.Join(Environment.NewLine, document.GetPages().Select(page => page.Text));
+        using var documentProcessor = new PdfDocumentProcessor();
+        documentProcessor.LoadDocument(stream, true);
+        string documentText = documentProcessor.Text;
         if (string.IsNullOrWhiteSpace(documentText))
             throw new InvalidOperationException($"Embedded document '{DocumentResourceName}' contains no extractable text.");
 
