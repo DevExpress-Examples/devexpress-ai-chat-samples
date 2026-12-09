@@ -173,12 +173,6 @@ After a user sends a request, the AI client generates and sends the entire respo
 
 File to review: [Chat-Streaming.razor](./CS/DevExpress.AI.Samples.Blazor/Components/Pages/Chat-Streaming.razor)
 
-### Provider-neutral PDF Q&A
-
-The `/assistant` page extracts text from the embedded `Restaurant Menu.pdf` with the DevExpress PDF Document API and adds it to the chat as system context. The chat uses the registered `Microsoft.Extensions.AI.IChatClient`, so it does not depend on DevExpress OpenAI Assistants, assistant IDs, or threads. The PDF is included in the project as an embedded resource.
-
-The sample currently configures that generic chat client with Azure OpenAI in `Program.cs`; replace the `IChatClient` registration to use another provider.
-
 ### <a name="integration"></a>Integrate AI Chat into WinForms and WPF Apps
 
 For WinForms apps, use the WinForms `AIChatControl` control. Read the following help topic for additional information: [WinForms AI Chat Control Documentation](https://docs.devexpress.com/WindowsForms/405218/ai-powered-extensions/ai-chat-control).
