@@ -1,7 +1,6 @@
 ﻿using System.ClientModel;
 using Azure;
 using Azure.AI.OpenAI;
-using DevExpress.AI.Samples.Blazor;
 using DevExpress.AI.Samples.Blazor.Components;
 using DevExpress.AIIntegration;
 using Microsoft.Extensions.AI;
@@ -24,16 +23,11 @@ var azureClient = new AzureOpenAIClient(
     new Uri(azureOpenAIEndpoint),
     new AzureKeyCredential(azureOpenAIKey));
 
-var assistantManager = new AIAssistantManager(azureClient, deploymentName);
-
 IChatClient chatClient = azureClient.GetChatClient(deploymentName).AsIChatClient();
 
 builder.Services.AddDevExpressBlazor();
 builder.Services.AddChatClient(chatClient);
-builder.Services.AddSingleton(assistantManager);
-builder.Services.AddDevExpressAI(config => {
-    config.RegisterOpenAIAssistants(azureClient, deploymentName);
-});
+builder.Services.AddDevExpressAI();
 
 var app = builder.Build();
 
